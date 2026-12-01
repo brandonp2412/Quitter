@@ -22,7 +22,6 @@ class Profile {
   int get pixelHeight => (height * scale).round();
 }
 
-const appName = "Quitter";
 const profiles = {
   "phoneScreenshots": Profile(
     450,
@@ -61,16 +60,6 @@ const List<String> storeProfiles = [
   "phoneScreenshots",
   "sevenInchScreenshots",
   "tenInchScreenshots",
-];
-const List<String> storeFiles = [
-  "1_en-US.png",
-  "2_en-US.png",
-  "3_en-US.png",
-  "4_en-US.png",
-  "5_en-US.png",
-  "6_en-US.png",
-  "7_en-US.png",
-  "8_en-US.png",
 ];
 const List<String> fullFiles = [
   "full-home.png",
@@ -175,45 +164,22 @@ const Map<String, String> themes = {
   "light": "Light",
   "amoled": "Black (AMOLED)",
 };
-const Map<String, Map<String, String>> sceneGroups = {};
-const localized = true;
-const catalogue = false;
-const cameraSupported = false;
-Set<String> expectedNames(
-  String theme,
-  String profile,
-  String locale,
-  List<String> states,
-  bool camera,
-) {
-  if (camera) return {for (var i = 1; i <= 4; i++) '${i}_en-US.png'};
+Set<String> expectedNames(String theme, String locale, List<String> states) {
   if (theme == 'store')
-    return localized
-        ? {for (var i = 1; i <= 8; i++) '${i}_${locales[locale]}.png'}
-        : storeFiles.toSet();
-  if (catalogue)
     return {
-      for (final group in sceneGroups.values)
-        for (final scene in group.keys)
-          if (scene != 'full-screen-board' || profile == 'phoneScreenshots')
-            '$scene.png',
+      for (var i = 1; i <= storeNames.length; i++)
+        '${i}_${locales[locale]}.png',
     };
-  if (states.isNotEmpty) return {for (final state in states) 'full-$state.png'};
-  return fullFiles.toSet();
+  return states.isEmpty
+      ? fullFiles.toSet()
+      : {for (final state in states) 'full-$state.png'};
 }
 
 Directory captureDirectory(Directory root, String theme, String profile) =>
     Directory(
-      p.join(
-        root.path,
-        theme == 'store' || catalogue
-            ? ''
-            : localized || theme != 'dark'
-            ? p.join('full', theme)
-            : 'full',
-        profile,
-      ),
+      p.join(root.path, theme == 'store' ? '' : p.join('full', theme), profile),
     );
+
 void validatePng(List<int> bytes, Profile profile) {
   if (bytes.length < 26 ||
       bytes.length > 8 * 1024 * 1024 ||
@@ -349,109 +315,35 @@ void buildGallery(Directory captures, Directory destination) {
   final staged = destination.parent.createTempSync('.gallery-');
   try {
     final sections = StringBuffer();
-    final rootMarkdown = StringBuffer(
-      '# $appName screenshot gallery\n\nGenerated from sample data.\n\n',
-    );
     for (final entry in profiles.entries) {
       final name = entry.key, profile = entry.value;
       sections.write('<section id="$name">');
       for (final theme in themes.keys) {
-        final relative = localized
-            ? '$theme/$name'
-            : theme == 'dark'
-            ? name
-            : '$theme/$name';
+        final relative = '$theme/$name';
         final dir = Directory(p.join(staged.path, relative))
           ..createSync(recursive: true);
-        final markdown = StringBuffer(
-          '# ${profile.label} · ${themes[theme]}\n\n[All screenshots](${relative.contains('/') ? '../../' : '../'})\n\n',
-        );
-        final files = <(File, String, String?, String?)>[];
-        if (catalogue) {
-          for (final group in sceneGroups.entries) {
-            final themeGroup = {
-              'dark': 'Dark theme',
-              'light': 'Light theme',
-              'amoled': 'Pure Black (AMOLED)',
-            }[theme];
-            if (group.key != themeGroup &&
-                (theme != 'dark' ||
-                    [
-                      'Dark theme',
-                      'Light theme',
-                      'Pure Black (AMOLED)',
-                    ].contains(group.key)))
-              continue;
-            for (final item in group.value.entries) {
-              if (item.key == 'full-screen-board' && name != 'phoneScreenshots')
-                continue;
-              files.add((
-                File(p.join(captures.path, name, '${item.key}.png')),
-                '${item.key}.png',
-                item.value,
-                group.key,
-              ));
-            }
-          }
-        } else {
-          if (theme == 'dark' && !localized) {
-            for (var i = 0; i < storeNames.length; i++) {
-              files.add((
-                File(
-                  p.join(
-                    captureDirectory(captures, 'store', name).path,
-                    '${i + 1}_en-US.png',
-                  ),
-                ),
-                '${(i + 1).toString().padLeft(2, '0')}-${storeNames[i]}.png',
-                null,
-                null,
-              ));
-            }
-          }
-          for (final shot in (fullFiles.toList()..sort())) {
-            files.add((
-              File(p.join(captureDirectory(captures, theme, name).path, shot)),
-              shot.replaceFirst('full-', ''),
-              null,
-              null,
-            ));
-          }
+        final files = <(File, String)>[];
+        for (final shot in (fullFiles.toList()..sort())) {
+          files.add((
+            File(p.join(captureDirectory(captures, theme, name).path, shot)),
+            shot.replaceFirst('full-', ''),
+          ));
         }
-        rootMarkdown.writeln(
-          '- [${profile.label} · ${themes[theme]} — ${files.length} screenshots]($relative/)',
-        );
         sections.write(
           '<div id="$theme-$name" data-panel="$theme"${theme == 'dark' ? '' : ' hidden'}><h2>${profile.label} · ${files.length} screenshots</h2><div class="screens $name">',
         );
-        String? lastGroup;
-        for (final (source, file, label, group) in files) {
-          if (group != null && group != lastGroup) {
-            sections.write(
-              '</div><h3>${const HtmlEscape().convert(group)}</h3><div class="screens $name">',
-            );
-            lastGroup = group;
-          }
+        for (final (source, file) in files) {
           validatePng(source.readAsBytesSync(), profile);
           source.copySync(p.join(dir.path, file));
-          final title = label == null
-              ? titleFor(file)
-              : const HtmlEscape().convert(label);
+          final title = titleFor(file);
           final path = '$relative/$file';
           sections.write(
             '<a href="$path"><img loading="lazy" src="$path" width="${profile.pixelWidth}" height="${profile.pixelHeight}" alt="$title"><span>$title</span></a>',
           );
-          markdown.writeln(
-            '### $title\n\n<a href="$file"><img src="$file" alt="$title" width="${name == 'phoneScreenshots' ? 260 : 480}"/></a>\n',
-          );
         }
-        if (appName == 'Flex' || appName == 'FitBook')
-          File(
-            p.join(dir.path, 'README.md'),
-          ).writeAsStringSync(markdown.toString());
         sections.write('</div></div>');
       }
-      if (localized) {
+      {
         final dir = Directory(p.join(staged.path, name))
           ..createSync(recursive: true);
         sections.write(
@@ -485,8 +377,7 @@ void buildGallery(Directory captures, Directory destination) {
       }
       sections.write('</section>');
     }
-    final buttons = {...themes, if (localized) 'store': 'Store previews'}
-        .entries
+    final buttons = {...themes, 'store': 'Store previews'}.entries
         .map(
           (e) =>
               '<button type="button" data-choice="${e.key}" aria-pressed="${e.key == 'dark'}">${e.value}</button>',
@@ -502,10 +393,6 @@ void buildGallery(Directory captures, Directory destination) {
           .replaceFirst('<!--LINKS-->', links)
           .replaceFirst('<!--SECTIONS-->', sections.toString()),
     );
-    if (appName == 'Flex' || appName == 'FitBook')
-      File(
-        p.join(staged.path, 'README.md'),
-      ).writeAsStringSync(rootMarkdown.toString());
     if (destination.existsSync()) destination.deleteSync(recursive: true);
     staged.renameSync(destination.path);
   } finally {

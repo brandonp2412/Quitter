@@ -6,7 +6,7 @@ void main(List<String> args) {
   for (final entry in locales.entries) {
     for (final name in storeProfiles) {
       final source = Directory(p.join(args[0], entry.key, name));
-      final expected = expectedNames('store', name, entry.key, [], false);
+      final expected = expectedNames('store', entry.key, []);
       final files = source
           .listSync()
           .whereType<File>()

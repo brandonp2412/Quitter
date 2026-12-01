@@ -12,51 +12,39 @@ Future<void> main(List<String> arguments) async {
   final parser = ArgParser()
     ..addOption('web', defaultsTo: 'build/web')
     ..addOption('output', mandatory: true)
-    ..addOption('gallery')
-    ..addFlag('full', negatable: false)
-    ..addFlag('web-camera-test', negatable: false)
-    ..addOption('locale', defaultsTo: 'en', allowed: locales.keys)
-    ..addOption('theme', defaultsTo: 'dark')
-    ..addOption('states')
     ..addOption('chromedriver', defaultsTo: 'chromedriver')
     ..addOption('chrome-binary')
     ..addOption('jobs', defaultsTo: '4')
     ..addMultiOption('profiles', allowed: profiles.keys)
-    ..addMultiOption('themes', allowed: ['store', ...themes.keys])
-    ..addFlag('gallery-only', negatable: false);
+    ..addOption('gallery')
+    ..addFlag('gallery-only', negatable: false)
+    ..addFlag('full', negatable: false)
+    ..addOption('locale', defaultsTo: 'en', allowed: locales.keys)
+    ..addOption('theme', defaultsTo: 'dark', allowed: themes.keys)
+    ..addOption('states');
   final args = parser.parse(arguments);
   final output = Directory(args.option('output')!);
   final gallery = args.option('gallery');
-  final camera = args.flag('web-camera-test');
   final locale = args.option('locale')!;
   final states = args.option('states')?.split(',') ?? <String>[];
-  final selectedThemes = args.multiOption('themes').isNotEmpty
-      ? args.multiOption('themes')
-      : args.flag('full')
-      ? (localized
-            ? [args.option('theme')!]
-            : catalogue
-            ? ['dark']
-            : themes.keys.toList())
+  if (states.isNotEmpty &&
+      (!args.flag('full') ||
+          states.any((state) => !fullFiles.contains('full-$state.png')))) {
+    throw ArgumentError('States must name full-gallery screenshots.');
+  }
+  final selectedThemes = args.flag('full')
+      ? [args.option('theme')!]
       : ['store'];
   final selectedProfiles = args.rest.isNotEmpty
       ? args.rest
       : args.multiOption('profiles').isNotEmpty
       ? args.multiOption('profiles')
-      : camera
-      ? ['phoneScreenshots']
-      : args.flag('full')
+      : (args.flag('full') || args.flag('gallery-only'))
       ? profiles.keys.toList()
       : storeProfiles;
-  if (camera && !cameraSupported)
-    throw ArgumentError('Camera fixture not supported');
-  if (states.any((state) => !fullFiles.contains('full-$state.png')))
-    throw ArgumentError('Unknown state');
-  if (selectedProfiles.any((name) => !profiles.containsKey(name)))
+  if (selectedProfiles.any((name) => !profiles.containsKey(name))) {
     throw ArgumentError('Unknown profile');
-  final effectiveProfiles = camera
-      ? {'phoneScreenshots': const Profile(1200, 900, 1, 'Phone')}
-      : profiles;
+  }
 
   if (!args.flag('gallery-only')) {
     final web = Directory(args.option('web')!);
@@ -114,8 +102,8 @@ Future<void> main(List<String> arguments) async {
         Future<void> worker() async {
           while (tasks.isNotEmpty) {
             final (theme, name) = tasks.removeAt(0);
-            final profile = effectiveProfiles[name]!;
-            final expected = expectedNames(theme, name, locale, states, camera);
+            final profile = profiles[name]!;
+            final expected = expectedNames(theme, locale, states);
             final session = await wd.createDriver(
               uri: uri,
               desired: {
@@ -130,10 +118,6 @@ Future<void> main(List<String> arguments) async {
                     '--disable-dev-shm-usage',
                     '--lang=en-US',
                     '--force-prefers-reduced-motion',
-                    if (camera) ...[
-                      '--use-fake-device-for-media-stream',
-                      '--use-fake-ui-for-media-stream',
-                    ],
                   ],
                   'mobileEmulation': {
                     'deviceMetrics': {
@@ -154,11 +138,11 @@ Future<void> main(List<String> arguments) async {
             await target.create(recursive: true);
             try {
               final url = Uri.http('127.0.0.1:${server.port}', '/', {
-                if (localized) 'locale': locale,
-                if (theme != 'store' && !catalogue) ...{
+                'locale': locale,
+                if (theme != 'store') ...{
                   'gallery': 'full',
                   'theme': theme,
-                  if (localized) 'profile': name,
+                  'profile': name,
                 },
                 if (states.isNotEmpty) 'states': states.join(','),
               });
@@ -180,7 +164,6 @@ Future<void> main(List<String> arguments) async {
                   'SCREENSHOT_THEME': theme,
                   'SCREENSHOT_OUTPUT': target.path,
                   'SCREENSHOT_EXPECTED': jsonEncode(expected.toList()),
-                  'SCREENSHOT_CAMERA': camera.toString(),
                   'TZ': 'UTC',
                 },
               );

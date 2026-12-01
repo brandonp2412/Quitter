@@ -1265,10 +1265,7 @@ void main() {
     expect(workflow, contains('dart run tool/capture_screenshots.dart'));
     expect(workflow, contains('dart run tool/stage_screenshots.dart'));
     expect(stagingScript, contains('locales.entries'));
-    expect(
-      stagingScript,
-      contains("expectedNames('store', name, entry.key, [], false)"),
-    );
+    expect(stagingScript, contains("expectedNames('store', entry.key, [])"));
     for (final locale in AppLocalizations.supportedLocales) {
       final localeKey = localePreferenceValue(locale);
       final storeLocale = storeLocales[localeKey];
