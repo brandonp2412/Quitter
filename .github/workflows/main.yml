@@ -130,10 +130,6 @@ jobs:
           echo "$GITHUB_WORKSPACE/flutter/bin" >> "$GITHUB_PATH"
           flutter/bin/flutter config --no-analytics
 
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
       - name: Build screenshot fixtures
         run: |
           flutter pub get --enforce-lockfile
@@ -141,8 +137,8 @@ jobs:
 
       - name: Install Chromium
         run: |
-          python -m pip install patchright==1.64.4
-          python -m patchright install --with-deps chromium
+          google-chrome --version
+          chromedriver --version
 
       - name: Capture all localized screenshots
         run: |
@@ -150,10 +146,10 @@ jobs:
           locales=en
           if [[ "${{ github.event_name }}" == workflow_dispatch ]]; then locales="$SCREENSHOT_LOCALES"; fi
           for locale in $locales; do
-            python scripts/capture-screenshots.py --web build/web --locale "$locale" --output "$RUNNER_TEMP/quitter-screenshots/$locale"
+            dart run tool/capture_screenshots.dart --chrome-binary "$(command -v google-chrome)" --jobs 2 --web build/web --locale "$locale" --output "$RUNNER_TEMP/quitter-screenshots/$locale"
           done
           if [[ "${{ github.event_name }}" == workflow_dispatch ]]; then
-            python scripts/stage-screenshots.py "$RUNNER_TEMP/quitter-screenshots" screenshot-artifact
+            dart run tool/stage_screenshots.dart "$RUNNER_TEMP/quitter-screenshots" screenshot-artifact
           fi
 
       - name: Upload localized screenshots
@@ -167,11 +163,11 @@ jobs:
 
       - name: Capture comprehensive preview gallery
         run: |
-          python scripts/capture-screenshots.py --web build/web --output "$RUNNER_TEMP/quitter-screenshots/en" desktop
+          dart run tool/capture_screenshots.dart --chrome-binary "$(command -v google-chrome)" --jobs 2 --web build/web --output "$RUNNER_TEMP/quitter-screenshots/en" desktop
           for theme in dark light; do
-            python scripts/capture-screenshots.py --web build/web --output "$RUNNER_TEMP/quitter-screenshots/en" --full --theme "$theme"
+            dart run tool/capture_screenshots.dart --chrome-binary "$(command -v google-chrome)" --jobs 2 --web build/web --output "$RUNNER_TEMP/quitter-screenshots/en" --full --theme "$theme"
           done
-          python scripts/capture-screenshots.py --web build/web --output "$RUNNER_TEMP/quitter-screenshots/en" --full --theme amoled --gallery screenshot-gallery
+          dart run tool/capture_screenshots.dart --chrome-binary "$(command -v google-chrome)" --jobs 2 --web build/web --output "$RUNNER_TEMP/quitter-screenshots/en" --full --theme amoled --gallery screenshot-gallery
 
       - name: Upload screenshot gallery
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

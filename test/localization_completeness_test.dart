@@ -1225,10 +1225,10 @@ void main() {
     ).readAsStringSync();
     final workflow = File('.github/workflows/main.yml').readAsStringSync();
     final browserScript = File(
-      'scripts/capture-screenshots.py',
+      'tool/screenshot_support.dart',
     ).readAsStringSync();
     final stagingScript = File(
-      'scripts/stage-screenshots.py',
+      'tool/stage_screenshots.dart',
     ).readAsStringSync();
 
     const storeLocales = {
@@ -1262,10 +1262,13 @@ void main() {
       contains("if: \${{ github.event_name == 'workflow_dispatch' }}"),
     );
     expect(workflow, contains('needs: [quality-checks, generate-screenshots]'));
-    expect(workflow, contains('python scripts/capture-screenshots.py'));
-    expect(workflow, contains('python scripts/stage-screenshots.py'));
-    expect(stagingScript, contains('capture.LOCALES.items()'));
-    expect(stagingScript, contains('capture.expected_names(locale)'));
+    expect(workflow, contains('dart run tool/capture_screenshots.dart'));
+    expect(workflow, contains('dart run tool/stage_screenshots.dart'));
+    expect(stagingScript, contains('locales.entries'));
+    expect(
+      stagingScript,
+      contains("expectedNames('store', name, entry.key, [], false)"),
+    );
     for (final locale in AppLocalizations.supportedLocales) {
       final localeKey = localePreferenceValue(locale);
       final storeLocale = storeLocales[localeKey];
