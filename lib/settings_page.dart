@@ -1176,11 +1176,14 @@ class _SettingsPageState extends State<SettingsPage> {
   ) {
     final l10n = AppLocalizations.of(context)!;
     final time = getTimeString(context, at);
-    return onMilestones
-        ? '${l10n.notificationFrequencyOnMilestones} · $time'
-        : days == 0
-        ? l10n.notificationFrequencyDisabled
-        : l10n.settingsNotificationFrequencySubtitle(days, time);
+    return switch (true) {
+      _ when onMilestones =>
+        '${l10n.notificationFrequencyOnMilestones} · $time',
+      _ =>
+        days == 0
+            ? l10n.notificationFrequencyDisabled
+            : l10n.settingsNotificationFrequencySubtitle(days, time),
+    };
   }
 
   Future<void> _showNotificationFrequencyDialog(

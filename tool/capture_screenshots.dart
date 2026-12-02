@@ -35,13 +35,18 @@ Future<void> main(List<String> arguments) async {
   final selectedThemes = args.flag('full')
       ? [args.option('theme')!]
       : ['store'];
-  final selectedProfiles = args.rest.isNotEmpty
-      ? args.rest
-      : args.multiOption('profiles').isNotEmpty
-      ? args.multiOption('profiles')
-      : (args.flag('full') || args.flag('gallery-only'))
-      ? profiles.keys.toList()
-      : storeProfiles;
+  final selectedProfiles = switch (true) {
+    _ when args.rest.isNotEmpty => args.rest,
+    _ => switch (true) {
+      _ when args.multiOption('profiles').isNotEmpty => args.multiOption(
+        'profiles',
+      ),
+      _ =>
+        (args.flag('full') || args.flag('gallery-only'))
+            ? profiles.keys.toList()
+            : storeProfiles,
+    },
+  };
   if (selectedProfiles.any((name) => !profiles.containsKey(name))) {
     throw ArgumentError('Unknown profile');
   }

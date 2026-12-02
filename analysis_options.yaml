@@ -1,9 +1,6 @@
 analyzer:
   errors:
-    analysis_options_deprecated_plugins: ignore
     curly_braces_in_flow_control_structures: ignore
-  plugins:
-    - custom_lint
   exclude:
     - flutter/**
     - build/**
@@ -20,6 +17,13 @@ linter:
   rules:
     avoid_print: false
 
-custom_lint:
+plugins:
+  dart_code_linter:
+    version: 4.4.5
+    diagnostics:
+      avoid-nested-conditional-expressions: error
+
+dart_code_linter:
   rules:
-    - no_nested_ternaries
+    - avoid-nested-conditional-expressions:
+        acceptable-level: 1

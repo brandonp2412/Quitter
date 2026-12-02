@@ -804,28 +804,29 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
             ),
           ],
         ),
-        floatingActionButton: !isDesktop && _isEditMode
-            ? FloatingActionButton.extended(
-                onPressed: () => setState(() => _isEditMode = false),
-                label: Text(l10n.done),
-                icon: const Icon(Icons.check),
-              )
-            : FloatingActionButton.extended(
-                onPressed: () async {
-                  await Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) =>
-                          AddAddictionPage(initialQuery: _searchQuery),
-                    ),
-                  );
-                  _loadQuitDays();
-                },
-                label: Text(
-                  noSearchResults ? l10n.homeTrackAnyway : l10n.homeAddButton,
+        floatingActionButton: switch (true) {
+          _ when !isDesktop && _isEditMode => FloatingActionButton.extended(
+            onPressed: () => setState(() => _isEditMode = false),
+            label: Text(l10n.done),
+            icon: const Icon(Icons.check),
+          ),
+          _ => FloatingActionButton.extended(
+            onPressed: () async {
+              await Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) =>
+                      AddAddictionPage(initialQuery: _searchQuery),
                 ),
-                icon: const Icon(Icons.add),
-                tooltip: l10n.homeAddTooltip,
-              ),
+              );
+              _loadQuitDays();
+            },
+            label: Text(
+              noSearchResults ? l10n.homeTrackAnyway : l10n.homeAddButton,
+            ),
+            icon: const Icon(Icons.add),
+            tooltip: l10n.homeAddTooltip,
+          ),
+        },
       ),
     );
   }
