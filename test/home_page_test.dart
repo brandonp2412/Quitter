@@ -53,6 +53,33 @@ void main() {
   }
 
   group('HomePage Widget Tests', () {
+    testWidgets('Add tooltip stays above the FAB and navigation bar', (
+      WidgetTester tester,
+    ) async {
+      tester.view.physicalSize = const Size(360, 780);
+      tester.view.devicePixelRatio = 1;
+      tester.view.padding = const FakeViewPadding(bottom: 48);
+      tester.view.viewPadding = const FakeViewPadding(bottom: 48);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPadding);
+      addTearDown(tester.view.resetViewPadding);
+      await tester.pumpWidget(createTestWidget());
+      await tester.pumpAndSettle();
+
+      final fab = find.byType(FloatingActionButton);
+      final fabRect = tester.getRect(fab);
+      final tooltip = find.descendant(of: fab, matching: find.byType(Tooltip));
+      tester.state<TooltipState>(tooltip).ensureTooltipVisible();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+      final message = find.text('Create your own custom addiction to quit');
+      expect(message, findsOneWidget);
+      final rect = tester.getRect(message);
+      expect(rect.bottom, lessThanOrEqualTo(fabRect.top));
+      expect(rect.bottom, lessThan(732));
+    });
+
     testWidgets('should render HomePage without errors', (
       WidgetTester tester,
     ) async {

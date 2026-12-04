@@ -810,21 +810,24 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
             label: Text(l10n.done),
             icon: const Icon(Icons.check),
           ),
-          _ => FloatingActionButton.extended(
-            onPressed: () async {
-              await Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (context) =>
-                      AddAddictionPage(initialQuery: _searchQuery),
-                ),
-              );
-              _loadQuitDays();
-            },
-            label: Text(
-              noSearchResults ? l10n.homeTrackAnyway : l10n.homeAddButton,
+          _ => TooltipTheme(
+            data: TooltipTheme.of(context).copyWith(preferBelow: false),
+            child: FloatingActionButton.extended(
+              onPressed: () async {
+                await Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) =>
+                        AddAddictionPage(initialQuery: _searchQuery),
+                  ),
+                );
+                _loadQuitDays();
+              },
+              label: Text(
+                noSearchResults ? l10n.homeTrackAnyway : l10n.homeAddButton,
+              ),
+              icon: const Icon(Icons.add),
+              tooltip: l10n.homeAddTooltip,
             ),
-            icon: const Icon(Icons.add),
-            tooltip: l10n.homeAddTooltip,
           ),
         },
       ),
