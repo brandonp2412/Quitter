@@ -101,7 +101,9 @@ MyApplication* my_application_new() {
   g_set_prgname(application_id);
 
   return MY_APPLICATION(g_object_new(my_application_get_type(),
-                                     "application-id", application_id,
+                                     "application-id",
+                                     g_application_id_is_valid(application_id)
+                                         ? application_id : nullptr,
                                      "flags", G_APPLICATION_NON_UNIQUE,
                                      nullptr));
 }
