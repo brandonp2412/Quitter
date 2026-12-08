@@ -241,7 +241,8 @@ jobs:
           CHANGELOG_FILE="fastlane/metadata/android/en-US/changelogs/$CHANGELOG_NUMBER.txt"
           mkdir -p "$(dirname "$CHANGELOG_FILE")"
 
-          python3 scripts/release_notes.py "$CHANGELOG_FILE" release-notes/current.txt
+          python3 scripts/release_notes.py "release-notes/$NEW_VERSION.txt" release-notes/current.txt
+          cmp release-notes/current.txt "$CHANGELOG_FILE" || { echo "::error::$CHANGELOG_FILE must match release-notes/$NEW_VERSION.txt"; exit 1; }
           python3 scripts/sync_play_changelogs.py --check
           python3 - "$CHANGELOG_FILE" <<'PY'
           import sys
