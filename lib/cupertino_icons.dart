@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 
 final Map<String, IconData> allCupertinoIcons = {
   'add': CupertinoIcons.add,

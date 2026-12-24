@@ -1,6 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:quitter/addiction_icon.dart';
 import 'package:quitter/icon_picker.dart';
 import 'package:quitter/l10n/generated/app_localizations.dart';
@@ -12,12 +11,7 @@ void main() {
     IconData? selectedIcon;
     await tester.pumpWidget(
       MaterialApp(
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: IconPickerWidget(onIconSelected: (icon) => selectedIcon = icon),

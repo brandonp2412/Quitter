@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:quitter/l10n/generated/app_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:quitter/settings_provider.dart';

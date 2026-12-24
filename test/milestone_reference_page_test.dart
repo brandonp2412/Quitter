@@ -1,5 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quitter/l10n/generated/app_localizations.dart';
 import 'package:quitter/milestone_reference_page.dart';
@@ -22,12 +21,7 @@ void main() {
     await tester.pumpWidget(
       const MaterialApp(
         locale: Locale('ja'),
-        localizationsDelegates: [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: MilestoneReferencePage(milestone: milestone),
       ),

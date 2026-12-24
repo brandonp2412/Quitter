@@ -1,7 +1,7 @@
 import 'package:quitter/update_notice.dart';
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:quitter/l10n/generated/app_localizations.dart';
