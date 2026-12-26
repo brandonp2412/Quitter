@@ -43,3 +43,4 @@ app.*.map.json
 # Local Serena agent state
 .serena/
 /AGENTS.md
+fastlane/report.xml
