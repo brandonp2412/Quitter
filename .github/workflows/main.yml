@@ -107,6 +107,9 @@ jobs:
             rm -f "$native_file"
           done
 
+      - name: Verify release APK signer and package
+        run: ./scripts/verify-android-signer.sh build/app/outputs/flutter-apk/app-*-release.apk
+
       - name: Upload Android artifacts
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
@@ -186,9 +189,26 @@ jobs:
           if-no-files-found: ignore
           retention-days: 3
 
+  signing-preflight:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - name: Check the release signing secrets
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: ./scripts/check-signing-secrets.sh
+
   version-bump:
     if: ${{ github.event_name == 'workflow_dispatch' }}
-    needs: [quality-checks, generate-screenshots]
+    needs: [quality-checks, generate-screenshots, signing-preflight]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -436,7 +456,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   deploy-windows-store:
-    needs: [version-bump, build-windows]
+    needs: [version-bump, build-windows, create-github-release]
     runs-on: windows-latest
     permissions:
       contents: read
@@ -475,11 +495,13 @@ jobs:
         run: msstore reconfigure --tenantId $env:MSSTORE_TENANT_ID --clientId $env:MSSTORE_CLIENT_ID --clientSecret $env:MSSTORE_CLIENT_SECRET --sellerId $env:MSSTORE_SELLER_ID
 
       - name: Prepare Microsoft Store for submission
+        id: prepare_store
         timeout-minutes: 45
         shell: pwsh
         run: ./scripts/finalize-msstore-rollout.ps1 -ProductId "9PKVZWDG3FGC"
 
       - name: Publish to Microsoft Store
+        if: steps.prepare_store.outputs.ready == 'true'
         shell: pwsh
         env:
           NOTES_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
@@ -503,6 +525,12 @@ jobs:
           if ($LASTEXITCODE -ne 0) {
             throw "Microsoft Store submission status verification failed with exit code $LASTEXITCODE."
           }
+
+      - name: Skip Microsoft Store publish while the previous submission is processing
+        if: steps.prepare_store.outputs.ready != 'true'
+        shell: pwsh
+        run: Write-Host "::notice::Microsoft Store publishing skipped because the previous submission is still being processed."
+
 
   virustotal:
     needs: [create-github-release, version-bump]
