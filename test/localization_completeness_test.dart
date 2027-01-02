@@ -1261,7 +1261,12 @@ void main() {
       workflow,
       contains("if: \${{ github.event_name == 'workflow_dispatch' }}"),
     );
-    expect(workflow, contains('needs: [quality-checks, generate-screenshots]'));
+    expect(
+      workflow,
+      contains(
+        'needs: [quality-checks, generate-screenshots, signing-preflight]',
+      ),
+    );
     expect(workflow, contains('dart run tool/capture_screenshots.dart'));
     expect(workflow, contains('dart run tool/stage_screenshots.dart'));
     expect(stagingScript, contains('locales.entries'));
