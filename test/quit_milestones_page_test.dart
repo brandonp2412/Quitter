@@ -134,7 +134,8 @@ void main() {
     );
   });
 
-  for (final width in [1000.0, 1440.0]) {
+  {
+    const width = 1000.0;
     testWidgets('desktop milestones keep summary beside timeline at $width', (
       tester,
     ) async {

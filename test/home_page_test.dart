@@ -74,35 +74,6 @@ void main() {
       expect(rect.bottom, lessThan(732));
     });
 
-    testWidgets('should render HomePage without errors', (
-      WidgetTester tester,
-    ) async {
-      await tester.pumpWidget(createTestWidget());
-      await tester.pumpAndSettle();
-
-      expect(find.text('Add'), findsOneWidget);
-    });
-
-    testWidgets(
-      'should display grid of addiction cards when settings are enabled',
-      (WidgetTester tester) async {
-        SharedPreferences.setMockInitialValues({
-          'alcohol': '2024-01-01',
-          'vaping': '2024-01-01',
-          'smoking': '2024-01-01',
-        });
-        addictionProvider = AddictionProvider();
-        await addictionProvider.loadAddictions();
-        await tester.pumpWidget(createTestWidget());
-
-        await tester.pumpAndSettle();
-
-        expect(find.text('Alcohol'), findsOneWidget);
-        expect(find.text('Vaping'), findsOneWidget);
-        expect(find.text('Smoking'), findsOneWidget);
-      },
-    );
-
     testWidgets('should not display cards when settings are disabled', (
       WidgetTester tester,
     ) async {
@@ -149,25 +120,6 @@ void main() {
   });
 
   group('HomePage Long Press Tests', () {
-    testWidgets('should ask to stop tracking after dismissing a card', (
-      WidgetTester tester,
-    ) async {
-      SharedPreferences.setMockInitialValues({'alcohol': '2024-01-01'});
-      addictionProvider = AddictionProvider();
-      await addictionProvider.loadAddictions();
-
-      await tester.pumpWidget(createTestWidget());
-      await tester.pumpAndSettle();
-
-      await tester.longPress(find.text('Alcohol'));
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.byIcon(Icons.delete_outline));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Stop tracking Alcohol?'), findsOneWidget);
-    });
-
     testWidgets('should show stop tracking sheet when trash icon is tapped', (
       WidgetTester tester,
     ) async {

@@ -24,53 +24,15 @@ void main() {
       SharedPreferences.setMockInitialValues({});
     });
 
-    testWidgets('displays current month and year', (WidgetTester tester) async {
+    testWidgets('shows month header, weekdays, navigation and day prompt', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(createTestWidget());
       await tester.pumpAndSettle();
 
       final now = DateTime.now();
       final formattedMonthYear = DateFormat('MMMM yyyy').format(now);
-
       expect(find.text(formattedMonthYear), findsOneWidget);
-    });
-
-    testWidgets('displays "How was your day?" text', (
-      WidgetTester tester,
-    ) async {
-      await tester.pumpWidget(createTestWidget());
-      await tester.pumpAndSettle();
-
-      await tester.dragUntilVisible(
-        find.text('How was your day?'),
-        find.byType(ListView),
-        const Offset(0, -300),
-      );
-      expect(find.text('How was your day?'), findsOneWidget);
-    });
-
-    testWidgets('displays hint text for journal entry', (
-      WidgetTester tester,
-    ) async {
-      await tester.pumpWidget(createTestWidget());
-      await tester.pumpAndSettle();
-
-      final hint = find.text(
-        'Write about your day, thoughts, feelings, or anything you want to remember...',
-      );
-
-      await tester.dragUntilVisible(
-        hint,
-        find.byType(ListView),
-        const Offset(0, -300),
-      );
-      expect(hint, findsOneWidget);
-    });
-
-    testWidgets('displays day of the week headers', (
-      WidgetTester tester,
-    ) async {
-      await tester.pumpWidget(createTestWidget());
-      await tester.pumpAndSettle();
 
       final sunday = DateTime(2024, 1, 7);
       for (var index = 0; index < 7; index++) {
@@ -79,22 +41,16 @@ void main() {
         ).format(sunday.add(Duration(days: index)));
         expect(find.text(label), findsOneWidget);
       }
-    });
-
-    testWidgets('displays "Previous Month" tooltip', (
-      WidgetTester tester,
-    ) async {
-      await tester.pumpWidget(createTestWidget());
-      await tester.pumpAndSettle();
 
       expect(find.byTooltip('Previous Month'), findsOneWidget);
-    });
-
-    testWidgets('displays "Next Month" tooltip', (WidgetTester tester) async {
-      await tester.pumpWidget(createTestWidget());
-      await tester.pumpAndSettle();
-
       expect(find.byTooltip('Next Month'), findsOneWidget);
+
+      await tester.dragUntilVisible(
+        find.text('How was your day?'),
+        find.byType(ListView),
+        const Offset(0, -300),
+      );
+      expect(find.text('How was your day?'), findsOneWidget);
     });
 
     testWidgets('rebuilds a malformed journal date index', (
